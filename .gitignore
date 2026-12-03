@@ -1,0 +1,53 @@
+# ===== Unity 生成目录（不提交，体积巨大且可本地重建）=====
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]serSettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+
+# ===== 自动生成的 IDE / 工程文件 =====
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.cache
+*.burstDebugInformation_DoNotShip
+
+# ===== IDE 目录 =====
+.vs/
+.idea/
+.vscode/
+*.csproj.DotSettings
+
+# ===== 系统文件 =====
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ===== 崩溃/日志 =====
+sysinfo.txt
+*.stackdump
+crashlytics-build.properties
+
+# ===== 打包产物 =====
+*.apk
+*.aab
+*.unitypackage
+*.app
+
+# ===== 其他 =====
+*.orig
+*.tmp
