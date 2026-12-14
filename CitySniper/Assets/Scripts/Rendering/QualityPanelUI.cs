@@ -20,6 +20,9 @@ public class QualityPanelUI : MonoBehaviour
         if (kb.f1Key.wasPressedThisFrame)
             Toggle();
 
+        if (visible && kb.pKey.wasPressedThisFrame && quality != null && quality.citySurfaces.Length > 0)
+            quality.SetCityTextures(!quality.CityTexturesEnabled);
+
         // 面板打开时释放鼠标
         if (visible && Cursor.lockState == CursorLockMode.Locked)
         {
@@ -51,6 +54,12 @@ public class QualityPanelUI : MonoBehaviour
 
         GUILayout.Space(8);
         GUILayout.Label("Renderer Features");
+        if (quality.citySurfaces.Length > 0)
+        {
+            bool textured = GUILayout.Toggle(quality.CityTexturesEnabled, " City PBR textures (P)");
+            if (textured != quality.CityTexturesEnabled)
+                quality.SetCityTextures(textured);
+        }
 
         bool newSsao = GUILayout.Toggle(ssaoOn, " SSAO (Ambient Occlusion)");
         if (newSsao != ssaoOn) { ssaoOn = newSsao; quality.SetRendererFeature("occlusion", ssaoOn); }

@@ -21,6 +21,31 @@ public class GraphicsQualityManager : MonoBehaviour
     public Renderer gunRenderer;
     public Texture2D[] gunTextures; // 依次：高 / 中 / 低
 
+    [System.Serializable]
+    public class SurfaceGroup
+    {
+        public MeshRenderer[] targets;
+        public Material plain;
+        public Material textured;
+    }
+
+    [Header("城市材质对比")]
+    public SurfaceGroup[] citySurfaces = System.Array.Empty<SurfaceGroup>();
+    public bool CityTexturesEnabled { get; private set; } = true;
+
+    public void SetCityTextures(bool enabled)
+    {
+        foreach (var group in citySurfaces)
+        {
+            var material = enabled ? group.textured : group.plain;
+            if (!material) continue;
+            foreach (var target in group.targets)
+                if (target) target.sharedMaterial = material;
+        }
+        CityTexturesEnabled = enabled;
+        if (TryGetComponent<HarborDistrict>(out var district)) district.SetDetail(enabled);
+    }
+
     public int CurrentTier { get; private set; } = 2; // 0=低 1=中 2=高
 
     private UniversalRenderPipelineAsset runtimeAsset;
@@ -34,6 +59,7 @@ public class GraphicsQualityManager : MonoBehaviour
     void Start()
     {
         ApplyTier(CurrentTier);
+        HarborDistrict.Install(this);
     }
 
     void EnsureRuntimeAsset()
@@ -95,7 +121,7 @@ public class GraphicsQualityManager : MonoBehaviour
         if (postProcessVolume.profile.TryGet(out Bloom bloom))
         {
             bloom.active = tier >= 1;
-            bloom.intensity.value = tier == 2 ? 1.0f : 0.5f;
+            bloom.intensity.value = tier == 2 ? .19f : .1f;
         }
     }
 

@@ -7,7 +7,10 @@ using System;
 /// </summary>
 public class EnemyHealth : MonoBehaviour
 {
-    public float maxHealth = 100f;
+    public const float MaxHealth = 100f;
+    public enum Zone { Body, Head, Limb }
+    public static float Points(Zone zone) => zone == Zone.Head ? 67.5f : zone == Zone.Limb ? 12.5f : 30f;
+    public float Current => current;
     public event Action<EnemyHealth> OnDeath;
 
     private float current;
@@ -15,13 +18,13 @@ public class EnemyHealth : MonoBehaviour
 
     void Awake()
     {
-        current = maxHealth;
+        current = MaxHealth;
     }
 
     public void TakeDamage(float amount)
     {
         if (dead) return;
-        current -= amount;
+        current = Mathf.Max(0, current - amount);
         if (current <= 0f) Die();
     }
 

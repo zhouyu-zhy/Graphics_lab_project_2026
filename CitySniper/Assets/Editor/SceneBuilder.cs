@@ -19,6 +19,13 @@ public static class SceneBuilder
     [MenuItem("Tools/CitySniper/Build Scene")]
     public static void BuildScene()
     {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        if (System.IO.File.Exists(ScenePath) &&
+            !EditorUtility.DisplayDialog("重建演示场景", "将覆盖 CitySniper.unity 和生成的材质、后处理配置。", "重建", "取消"))
+            return;
+
+        if (!AssetDatabase.IsValidFolder("Assets/Materials"))
+            AssetDatabase.CreateFolder("Assets", "Materials");
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
         // 1. 光照：低角度太阳（清晨/黄昏），暖色
@@ -56,7 +63,9 @@ public static class SceneBuilder
         grass.GetComponent<MeshRenderer>().sharedMaterial = grassMat;
 
         CreateBox("Road_X", new Vector3(0, 0.02f, 0), new Vector3(14, 0.1f, 160), asphaltMat);
-        CreateBox("Road_Z", new Vector3(0, 0.021f, 0), new Vector3(160, 0.1f, 14), asphaltMat);
+        // 两段支路与主路边缘相接，消除十字路口重叠表面的深度闪烁。
+        CreateBox("Road_Z_West", new Vector3(-43.5f, 0.02f, 0), new Vector3(73, 0.1f, 14), asphaltMat);
+        CreateBox("Road_Z_East", new Vector3(43.5f, 0.02f, 0), new Vector3(73, 0.1f, 14), asphaltMat);
 
         // 4. 建筑：沿路两侧摆放方块，部分为玻璃幕墙
         BuildBuildings(concreteMat, glassMat, metalMat);
@@ -71,7 +80,8 @@ public static class SceneBuilder
         var volumeProfile = BuildPostProcessVolume();
 
         // 8. 管理器系统
-        BuildManagers(volumeProfile, player);
+        var quality = BuildManagers(volumeProfile, player);
+        CitySurfaceBuilder.Apply(quality, asphaltMat, grassMat, concreteMat, metalMat);
 
         // 保存场景
         System.IO.Directory.CreateDirectory("Assets/Scenes");
@@ -141,7 +151,7 @@ public static class SceneBuilder
         wc.playerCamera = cam;
         wc.muzzlePoint = muzzle.transform;
         wc.normalFOV = 60f;
-        wc.aimFOV = 18f;
+        wc.viewMagnification = 1.25f;
 
         return player;
     }
@@ -208,7 +218,7 @@ public static class SceneBuilder
         var profile = ScriptableObject.CreateInstance<VolumeProfile>();
         System.IO.Directory.CreateDirectory("Assets/Settings");
         AssetDatabase.CreateAsset(profile, "Assets/Settings/CitySniperVolume.asset");
-        vol.profile = profile;
+        vol.sharedProfile = profile;
 
         var bloom = profile.Add<Bloom>(true);
         bloom.intensity.Override(1.0f);
@@ -231,11 +241,15 @@ public static class SceneBuilder
         color.contrast.Override(8f);
         color.saturation.Override(8f);
 
+        foreach (var component in profile.components)
+            if (!AssetDatabase.Contains(component))
+                AssetDatabase.AddObjectToAsset(component, profile);
+        EditorUtility.SetDirty(profile);
         return profile;
     }
 
     // ---------------- 管理器 ----------------
-    static void BuildManagers(VolumeProfile profile, GameObject player)
+    static GraphicsQualityManager BuildManagers(VolumeProfile profile, GameObject player)
     {
         var sys = new GameObject("GameSystems");
 
@@ -259,6 +273,7 @@ public static class SceneBuilder
 
         // 让武器脚本拿到后处理 Volume（用于开镜景深）
         if (gun != null) gun.postProcessVolume = volume;
+        return qm;
     }
 
     // ---------------- 工具方法 ----------------
