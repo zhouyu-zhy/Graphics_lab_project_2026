@@ -93,8 +93,34 @@ public class FirstPersonController : MonoBehaviour
         Cursor.visible = !locked;
     }
 
+    public void SetViewPose(Vector3 worldPosition, Quaternion cameraRotation)
+    {
+        bool wasEnabled = controller.enabled;
+        controller.enabled = false;
+        transform.position = worldPosition;
+        yaw = cameraRotation.eulerAngles.y;
+        pitch = Mathf.Clamp(Mathf.DeltaAngle(0f, cameraRotation.eulerAngles.x), -maxPitch, maxPitch);
+        transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+        planarVelocity = Vector3.zero;
+        verticalSpeed = 0f;
+        lean = leanVelocity = 0f;
+        IsRunning = false;
+        if (cameraPivot)
+        {
+            cameraPivot.localPosition = restPosition;
+            cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+        controller.enabled = wasEnabled;
+    }
+
     void Update()
     {
+        if (QualityPanelUI.IsOpen)
+        {
+            IsRunning = false;
+            planarVelocity = Vector3.zero;
+            return;
+        }
         HandleLook();
         // 改变胶囊高度可能清除接地标志，移动前保留上一帧碰撞结果。
         bool grounded = controller.isGrounded;

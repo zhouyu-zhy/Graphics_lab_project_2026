@@ -12,6 +12,7 @@ public sealed class HarborDistrict : MonoBehaviour
     Material paint, closePaint;
     Texture2D swatches, finish, detailMask;
     Transform prop, pack, hand, knife;
+    M700ViewModel m700;
     float lastReload;
     WeaponController controls;
     Camera view;
@@ -106,8 +107,8 @@ public sealed class HarborDistrict : MonoBehaviour
             bool alloy = i is 0 or 1 or 2 or 3 or 30;
             bool matte = i is 12 or 13 or 14 or 15 or 19 or 20 or 21;
             swatches.SetPixel(x,y,new Color32(reader.ReadByte(),reader.ReadByte(),reader.ReadByte(),255));
-            finish.SetPixel(x,y,new Color(alloy ? .52f : glass ? .22f : .02f,0,0,
-                glass ? .89f : alloy ? .49f : matte ? .15f : .31f));
+            finish.SetPixel(x,y,new Color(alloy ? .52f : glass ? .05f : .02f,0,0,
+                glass ? .97f : alloy ? .49f : matte ? .15f : .31f));
             detailMask.SetPixel(x,y,new Color(1,1,1,glass ? .045f : 1));
         }
         swatches.Apply(false, true);
@@ -179,8 +180,10 @@ public sealed class HarborDistrict : MonoBehaviour
         t.SetParent(parent, false);
         t.localPosition = local;
         go.AddComponent<MeshFilter>().sharedMesh = library[key];
-        go.AddComponent<MeshRenderer>().sharedMaterial =
-            key is "Kestrel" or "Tide" or "AmberPack" or "FieldHand" ? closePaint : paint;
+        var renderer = go.AddComponent<MeshRenderer>();
+        renderer.sharedMaterial = key is "Kestrel" or "Tide" or "AmberPack" or "FieldHand" ? closePaint : paint;
+        renderer.reflectionProbeUsage = ReflectionProbeUsage.BlendProbesAndSkybox;
+        renderer.receiveGI = ReceiveGI.LightProbes;
         return t;
     }
 
@@ -250,6 +253,7 @@ public sealed class HarborDistrict : MonoBehaviour
             controls.RegisterVisual(enemy);
         pack = Part("AmberPack", prop, Vector3.zero);
         hand = Part("FieldHand", prop, Vector3.zero);
+        m700 = M700ViewModel.TryInstall(prop, pack, closePaint, owner);
         knife = Part("Tide", view.transform, Vector3.zero);
         knife.gameObject.layer = ScopeDisplay.ViewModelLayer;
         knife.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
@@ -386,6 +390,7 @@ public sealed class HarborDistrict : MonoBehaviour
         var travel = new Vector3(.17f*dip, -.52f*dip, -.075f*sweep);
         pack.localPosition = new Vector3(0,-.068f,.386f) + travel;
         pack.localRotation = Quaternion.Euler(-15*sweep, 25*dip, 14*dip);
+        if (m700 && m700.Ready) m700.AnimateReload(t);
         hand.localPosition = new Vector3(-.01f,-.096f,-.171f)*reach + travel;
         if (display && ((lastReload < .29f && t >= .29f) || (lastReload < .73f && t >= .73f)))
             display.PackCue(t >= .73f);

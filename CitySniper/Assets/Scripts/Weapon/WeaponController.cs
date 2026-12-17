@@ -65,7 +65,7 @@ public class WeaponController : MonoBehaviour
     void Update()
     {
         var mouse = Mouse.current;
-        bool active = mouse != null && Cursor.lockState == CursorLockMode.Locked &&
+        bool active = mouse != null && !QualityPanelUI.IsOpen && Cursor.lockState == CursorLockMode.Locked &&
             Application.isFocused && playerCamera && Display && Time.timeScale > 0;
         if (!active || Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             waitForRelease = true;

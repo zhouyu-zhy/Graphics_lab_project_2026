@@ -1,0 +1,6 @@
+Stein Games — Free Sniper Rifle M700 CC0
+https://stein-indie.itch.io/m700
+Original: M700 Sniper Rifle Model - FBX.zip / SKM_M700_01.fbx
+Static bind-pose geometry and UV preserved. Source +Z (rail/up) -> Unity +Y, source -Y (muzzle/forward) -> Unity +Z, source X mirrored for the left-handed basis (winding corrected to keep normals outward). Rifle scaled 1.5x around the retained red-dot axis. Original project rounded optic frame attached; runtime mount bridges the receiver to that frame.
+Packed mask: R metallic, G occlusion, B unused, A = 1 - roughness.
+Source tangent-space normal green-channel direction is preserved; visually verify in Unity.
